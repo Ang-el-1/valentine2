@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Valentine Responses 💌</title>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #ff9a9e, #fad0c4);
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 { text-align: center; color: #ff4d6d; }
+
+    #loginBox, #responseBox {
+      max-width: 600px;
+      margin: 20px auto;
+      background: rgba(255,255,255,0.9);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    input { padding: 10px; border-radius: 10px; border: 1px solid #ccc; width: 90%; margin-bottom: 10px; }
+    button { padding: 10px 20px; border: none; border-radius: 10px; background: #ff4d6d; color: white; cursor: pointer; font-weight: bold; }
+
+    ul { list-style: none; padding-left: 0; }
+    li {
+      background: #ffe3e3;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .yes-icon { color: #ff4d6d; font-weight: bold; font-size: 18px; }
+    .no-icon { color: #555; font-weight: bold; font-size: 18px; }
+
+    /* Confetti container */
+    #confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+    .confetti-piece { position: absolute; width: 10px; height: 10px; background: red; animation: fall 3s linear forwards; }
+    @keyframes fall { 0% { transform: translateY(-10px) rotate(0deg); } 100% { transform: translateY(100vh) rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <h1>Valentine Responses 💌</h1>
+
+  <div id="loginBox">
+    <input type="password" id="adminPass" placeholder="Enter admin password 💖">
+    <button onclick="checkPassword()">Login</button>
+  </div>
+
+  <div id="responseBox" style="display:none;">
+    <ul id="responses"></ul>
+  </div>
+
+  <div id="confetti"></div>
+
+  <script>
+    // 🔥 Firebase config
+   const firebaseConfig = {
+     apiKey: "AIzaSyBmE1Y7SCclkzEWwcbjOalfoMyNdXlnj1M",
+     authDomain: "valentine2-d77b2.firebaseapp.com",
+     projectId: "valentine2-d77b2",
+     storageBucket: "valentine2-d77b2.firebasestorage.app",
+     messagingSenderId: "658920957050",
+     appId: "1:658920957050:web:5c1d156b21c0b2574407c3",
+     measurementId: "G-DWNZ5JPYWK"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    const adminPassword = "lovelyvalentine"; // Change your password
+
+    function checkPassword() {
+      const input = document.getElementById("adminPass").value;
+      if (input === adminPassword) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("responseBox").style.display = "block";
+        loadResponses();
+      } else {
+        alert("Wrong password ❌");
+      }
+    }
+
+    function loadResponses() {
+      const responsesList = document.getElementById("responses");
+      database.ref("valentineResponses").on("value", snapshot => {
+        responsesList.innerHTML = "";
+        snapshot.forEach(childSnap => {
+          const data = childSnap.val();
+          const li = document.createElement("li");
+          li.innerHTML = `<span>${data.name} said <strong>${data.answer}</strong> at ${data.time}</span> 
+                          <span class="${data.answer==='Yes'?'yes-icon':'no-icon'}">${data.answer==='Yes'?'❤️':'💔'}</span>`;
+          responsesList.appendChild(li);
+
+          // Trigger confetti for YES
+          if(data.answer === 'Yes') triggerConfetti();
+        });
+      });
+    }
+
+    function triggerConfetti() {
+      const confettiContainer = document.getElementById('confetti');
+      for(let i=0;i<30;i++){
+        const piece = document.createElement('div');
+        piece.classList.add('confetti-piece');
+        piece.style.left = Math.random()*window.innerWidth + 'px';
+        piece.style.background = ['#ff4d6d','#ff85a2','#ffb3c6'][Math.floor(Math.random()*3)];
+        confettiContainer.appendChild(piece);
+        setTimeout(()=>piece.remove(),3000);
+      }
+    }
+  </script>
+</body>
+</html>
